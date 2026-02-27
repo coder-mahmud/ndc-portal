@@ -1,0 +1,71 @@
+"use client"
+
+import { useTransition } from "react"
+import { useSession } from "next-auth/react"
+import { signOut } from "next-auth/react"
+import { useRouter } from "next/navigation"
+import Link from "next/link"
+import type { Session } from "next-auth"
+
+type Props = {
+  session: Session | null
+}
+
+type MenuProps = {
+  setIsMenuOpen?: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+export default function LogoutButton({setIsMenuOpen}:MenuProps) {
+  const { data: session, status } = useSession()
+  const [pending, startTransition] = useTransition()
+  const router = useRouter()
+  if (status === "loading") {
+    return null // or skeleton
+  }
+
+  if(!session){
+    return <Link  onClick={() => setIsMenuOpen?.(false)} href="/login">Login</Link>
+  }
+
+  return (
+    <>
+
+      <Link onClick={() => setIsMenuOpen?.(false)}  href="/dashboard">Dashboard</Link>
+      
+      {/* <button
+        onClick={() =>
+          startTransition(async () => {
+            await signOut({ redirect: false })
+            router.refresh()   // 🔥 THIS IS THE KEY
+            router.push("/login")
+          })
+        }
+        
+        disabled={pending}
+        className="px-4 py-2 bg-black text-white rounded-lg"
+      >
+        {pending ? "Logging out..." : "Logout"}
+      </button> */}
+      <button
+        onClick={() =>
+          startTransition(async () => {
+            setIsMenuOpen?.(false) // ✅ close menu safely
+
+            await signOut({ redirect: false })
+
+            router.refresh()
+            router.push("/login")
+          })
+        }
+        disabled={pending}
+        className="px-4 py-2 bg-black text-white rounded-lg"
+      >
+        {pending ? "Logging out..." : "Logout"}
+      </button>
+
+
+
+
+    </>
+  )
+}
